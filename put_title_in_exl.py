@@ -1,5 +1,6 @@
 import os
 import json
+import sys
 from docx import Document
 from openpyxl import Workbook
 from openpyxl.worksheet.worksheet import Worksheet
@@ -18,9 +19,18 @@ if __name__ == "__main__":
     # Загружаем координаты
     with open(template_coordinates, "r", encoding="utf-8") as file:
         coords = json.load(file)
+        
+    input_files = [f for f in os.listdir(BASE_DIR) if f.endswith(".docx")]
+    
+        
+    if len(input_files) != 1:
+        print("⚠️ В папке со скриптом должен находиться ровно ОДИН DOCX-файл.")
+        print("   Если хотите обработать новый документ — удалите предыдущий DOCX.")
+        print(f"   Найдено файлов: {len(input_files)} → {input_files}")
+        sys.exit(0)
 
     # Находим входной DOCX
-    input_file = [f for f in os.listdir(BASE_DIR) if f.endswith(".docx")][0]
+    input_file = input_files[0]
     input_path = os.path.join(BASE_DIR, input_file)
 
     # Имя выходного XLSX
@@ -30,6 +40,8 @@ if __name__ == "__main__":
     # Загружаем документ
     doc = Document(input_path)
     tables = doc.tables
+    
+
 
     TITLE_TABLE, TITLE_ROW, TITLE_CELL = coords["{TITLE}"]
 
